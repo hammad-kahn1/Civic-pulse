@@ -8,6 +8,7 @@ import { AuthFrame } from "@/components/auth-frame";
 
 export default function SignupPage() {
   const router = useRouter();
+  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -26,6 +27,7 @@ export default function SignupPage() {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
+      options: { data: { display_name: displayName.trim() } },
     });
 
     if (signUpError) {
@@ -49,6 +51,21 @@ export default function SignupPage() {
   return (
     <AuthFrame eyebrow="Join the network" title="Create your account" description="Start sharing local knowledge and building a clearer picture together.">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="display_name" className="text-sm font-medium">
+              Display name <span className="font-normal text-[#718993]">(optional)</span>
+            </label>
+            <input
+              id="display_name"
+              type="text"
+              autoComplete="nickname"
+              maxLength={60}
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              placeholder="How your neighbors will know you"
+              className="h-10 rounded-lg border border-[#dce4e5] bg-white px-3 text-sm text-[#17394b] placeholder:text-[#91a0a6] focus:border-[#00668c] focus:outline-none focus:ring-2 focus:ring-[#43b7c5]/30"
+            />
+          </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-medium">
               Email

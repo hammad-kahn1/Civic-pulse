@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 type Report = {
   id: string | number;
+  user_id: string | null;
   title: string | null;
   description: string | null;
   area: string | null;
@@ -58,7 +59,7 @@ export default async function ReportDetailPage({ params }: PageProps<"/reports/[
 
   const { data: reportData, error: reportError } = await supabase
     .from("reports")
-    .select("id,title,description,area,category,priority,status,ai_summary,ai_suggested_action,created_at,latitude,longitude")
+    .select("id,user_id,title,description,area,category,priority,status,ai_summary,ai_suggested_action,created_at,latitude,longitude")
     .eq("id", id)
     .maybeSingle();
   if (!reportData && !reportError) notFound();
@@ -86,7 +87,7 @@ export default async function ReportDetailPage({ params }: PageProps<"/reports/[
           <p className="eyebrow"><span className="eyebrow-dot" />Community report</p>
           <h1 className="mt-3 max-w-4xl text-4xl font-medium tracking-[-0.06em] text-[#17394b] sm:text-5xl">{report.title || "Untitled report"}<span className="text-[#00668c]">.</span></h1>
           <div className="mt-4 flex flex-wrap items-center gap-2"><span className="rounded-full border border-[#00668c]/15 bg-[#00668c]/[0.07] px-3 py-1 text-xs font-medium text-[#186783]">{report.category || "Other"}</span><span className="rounded-full bg-white px-3 py-1 text-xs text-[#48606e]">{report.priority || "Priority pending"} priority</span><span className="rounded-full border border-[#dce4e5] bg-white px-3 py-1 text-xs text-[#48606e]">{report.status || "Status pending"}</span></div>
-          <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#617986]"><span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-[#00668c]" aria-hidden="true" />{report.area || "Location not provided"}{typeof report.latitude === "number" && typeof report.longitude === "number" ? <span className="text-xs text-[#91a0a6]">({report.latitude.toFixed(5)}, {report.longitude.toFixed(5)})</span> : null}</span><span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-[#00668c]" aria-hidden="true" />Submitted {dateLabel(report.created_at)}</span></p>
+          <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#617986]"><span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-[#00668c]" aria-hidden="true" />{report.area || "Location not provided"}{typeof report.latitude === "number" && typeof report.longitude === "number" ? <span className="text-xs text-[#91a0a6]">({report.latitude.toFixed(5)}, {report.longitude.toFixed(5)})</span> : null}</span><span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-[#00668c]" aria-hidden="true" />Submitted {dateLabel(report.created_at)}</span>{report.user_id ? <Link href={`/profile/${encodeURIComponent(report.user_id)}`} className="text-[#147b9a] transition hover:text-[#00668c]">View contributor profile</Link> : null}</p>
         </header>
 
         <div className="grid gap-8 pt-7 lg:grid-cols-[minmax(0,1fr)_300px]">

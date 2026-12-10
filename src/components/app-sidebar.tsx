@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookMarked, FileText, LayoutDashboard, Map, Plus } from "lucide-react";
+import { BookMarked, FileText, LayoutDashboard, Map, Plus, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/logout-button";
 import { NotificationNavLink } from "@/components/notification-center";
@@ -11,6 +11,7 @@ const links = [
   { label: "Reports", href: "/reports", icon: FileText },
   { label: "Submit Issue", href: "/reports/new", icon: Plus },
   { label: "Civic Memory", href: "/civic-memory", icon: BookMarked },
+  { label: "My Profile", href: "/profile", icon: UserRound },
 ];
 
 export async function AppSidebar({ activePath }: { activePath: string }) {
