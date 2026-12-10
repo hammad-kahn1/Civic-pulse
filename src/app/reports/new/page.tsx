@@ -77,7 +77,7 @@ export default function NewReportPage() {
       });
     } catch {
       submitting.current = false;
-      setSubmitError("Could not connect to CivicPulse. Check your connection and try again.");
+      setSubmitError("Could not connect to URBIX. Check your connection and try again.");
       setLoading(false);
       return;
     }

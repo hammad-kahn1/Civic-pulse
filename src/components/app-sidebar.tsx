@@ -19,7 +19,7 @@ export async function AppSidebar({ activePath }: { activePath: string }) {
   return (
     <aside className="border-b border-white/10 bg-[#0c1526] p-4 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0 lg:p-6">
       <Link href="/" className="font-semibold tracking-wide text-white">
-        CivicPulse <span className="text-lime-300">AI</span>
+        URBIX
       </Link>
       <nav aria-label="Main navigation" className="mt-5 flex gap-2 overflow-x-auto lg:flex-col">
         {links.map(({ label, href, icon: Icon }) => {

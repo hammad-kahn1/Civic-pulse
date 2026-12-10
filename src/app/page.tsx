@@ -41,7 +41,7 @@ export default function Home() {
             <MapPinned className="h-5 w-5" />
           </span>
           <span className="text-lg font-semibold tracking-tight">
-            CivicPulse AI
+            URBIX
           </span>
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-[#f5f3ea]/72 sm:flex">
@@ -61,11 +61,11 @@ export default function Home() {
               AI-powered civic reporting
             </p>
             <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              A city that{" "}
-              <span className="text-[#c8ff3d]">remembers.</span>
+              Better Cities.{" "}
+              <span className="text-[#c8ff3d]">Built Together.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-[#f5f3ea]/72 sm:text-lg">
-              CivicPulse AI helps communities report issues, understand what needs
+              URBIX helps communities report issues, understand what needs
               attention, and track progress in one trusted place. Turn everyday
               observations into actionable civic insight.
             </p>
@@ -179,7 +179,7 @@ export default function Home() {
               Everything a responsive city needs.
             </h2>
             <p className="mt-4 text-base leading-7 text-[#f5f3ea]/68">
-              From the first report to the final fix, CivicPulse AI keeps people,
+              From the first report to the final fix, URBIX keeps people,
               context, and decisions connected.
             </p>
           </div>
@@ -208,7 +208,7 @@ export default function Home() {
 
       <footer className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-6 text-sm text-[#f5f3ea]/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 CivicPulse AI. A city that remembers.</p>
+          <p>© 2026 URBIX. Better Cities. Built Together.</p>
           <div className="flex gap-5">
             <Link href="/login" className="hover:text-[#f5f3ea]">
               Sign in

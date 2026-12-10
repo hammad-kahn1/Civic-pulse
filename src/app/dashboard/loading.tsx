@@ -7,10 +7,10 @@ export default function DashboardLoading() {
       <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col lg:flex-row">
         <aside className="border-b border-white/[0.08] bg-[#0c1526] p-4 lg:min-h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:p-6">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-lime-300/20" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-300/20 text-xs font-bold text-lime-100">U</div>
             <div>
-              <div className="h-4 w-24 rounded bg-white/10" />
-              <div className="mt-2 h-3 w-32 rounded bg-white/[0.06]" />
+              <p className="text-sm font-semibold tracking-wide text-white">URBIX</p>
+              <p className="mt-1 text-[11px] text-slate-500">Better Cities. Built Together.</p>
             </div>
           </div>
           <div className="mt-6 flex gap-2 lg:flex-col">

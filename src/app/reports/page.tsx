@@ -29,7 +29,7 @@ export default async function ReportsPage() {
           <p className="mt-2 text-sm text-slate-400">Review civic issues and support the reports that matter to you.</p>
         </header>
         {error ? <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-5 text-sm text-rose-100">Reports could not be loaded. Please refresh and try again.</p> :
-          statsError ? <p role="alert" className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-4 text-sm text-rose-100">Vote totals are unavailable. Check that the CivicPulse migration has been applied.</p> : null}
+          statsError ? <p role="alert" className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-4 text-sm text-rose-100">Vote totals are unavailable. Check that the URBIX database migration has been applied.</p> : null}
         {!error ? <ReportExplorer key={JSON.stringify([reports, stats ?? []])} initialReports={reports} initialVoteStats={(stats ?? []) as VoteStat[]} /> : null}
       </section>
     </main>

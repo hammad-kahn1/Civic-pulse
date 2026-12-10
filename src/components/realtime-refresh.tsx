@@ -10,7 +10,7 @@ export function RealtimeRefresh() {
   useEffect(() => {
     const supabase = createClient();
     const reportsChannel = supabase
-      .channel("civicpulse-reports")
+      .channel("urbix-reports")
       .on("postgres_changes", { event: "*", schema: "public", table: "reports" }, () => {
         router.refresh();
       })

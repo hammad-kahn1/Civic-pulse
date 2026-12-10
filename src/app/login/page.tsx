@@ -38,7 +38,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#111a2e] p-8 text-[#f5f3ea] shadow-2xl">
         <div className="mb-8">
           <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-[#c8ff3d]">
-            CivicPulse AI
+            URBIX
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
           <p className="mt-1 text-sm text-[#f5f3ea]/60">
