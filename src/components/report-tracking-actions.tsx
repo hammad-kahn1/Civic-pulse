@@ -30,6 +30,7 @@ export function ReportTrackingActions({
     const supabase = createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
+      setPending(null);
       router.replace("/login");
       return;
     }
