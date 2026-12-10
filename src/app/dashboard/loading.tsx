@@ -1,27 +1,52 @@
 export default function DashboardLoading() {
   return (
-    <main className="min-h-screen bg-[#0b1220] px-4 py-8 text-[#f5f3ea]">
-      <div className="mx-auto max-w-7xl animate-pulse">
-        <div className="mb-8 h-8 w-48 rounded bg-white/10" />
-        <div className="grid gap-4 md:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="rounded-2xl border border-white/10 bg-[#111a2e] p-6"
-            >
+    <main
+      aria-label="Loading dashboard"
+      className="min-h-screen animate-pulse bg-[#080f1e] text-slate-100"
+    >
+      <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col lg:flex-row">
+        <aside className="border-b border-white/[0.08] bg-[#0c1526] p-4 lg:min-h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:p-6">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-lime-300/20" />
+            <div>
               <div className="h-4 w-24 rounded bg-white/10" />
-              <div className="mt-4 h-8 w-16 rounded bg-white/10" />
+              <div className="mt-2 h-3 w-32 rounded bg-white/[0.06]" />
             </div>
-          ))}
-        </div>
-        <div className="mt-8 rounded-2xl border border-white/10 bg-[#111a2e] p-6">
-          <div className="h-5 w-32 rounded bg-white/10" />
-          <div className="mt-6 space-y-3">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-12 rounded bg-white/5" />
+          </div>
+          <div className="mt-6 flex gap-2 lg:flex-col">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="h-10 w-32 shrink-0 rounded-xl bg-white/[0.06] lg:w-full" />
             ))}
           </div>
-        </div>
+        </aside>
+
+        <section className="flex-1 px-4 py-7 sm:px-7 sm:py-9 lg:px-10 lg:py-10">
+          <div className="mb-8">
+            <div className="h-3 w-36 rounded bg-lime-300/20" />
+            <div className="mt-3 h-9 w-48 rounded bg-white/10" />
+            <div className="mt-3 h-4 w-72 max-w-full rounded bg-white/[0.06]" />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="rounded-2xl border border-white/[0.08] bg-[#111b2e] p-6">
+                <div className="h-4 w-28 rounded bg-white/[0.08]" />
+                <div className="mt-5 h-9 w-20 rounded bg-white/10" />
+                <div className="mt-3 h-3 w-36 rounded bg-white/[0.05]" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101a2c]">
+            <div className="border-b border-white/[0.07] px-6 py-5">
+              <div className="h-4 w-32 rounded bg-white/[0.08]" />
+              <div className="mt-2 h-3 w-48 rounded bg-white/[0.05]" />
+            </div>
+            <div className="space-y-4 p-6">
+              {[0, 1, 2, 3].map((item) => (
+                <div key={item} className="h-11 rounded-lg bg-white/[0.04]" />
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );

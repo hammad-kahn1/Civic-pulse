@@ -14,8 +14,8 @@ export default function DashboardError({
           CivicPulse AI
         </p>
         <h1 className="mt-3 text-2xl font-semibold">Could not load dashboard</h1>
-        <p className="mt-2 text-sm text-[#f5f3ea]/65">
-          {error.message || "Something went wrong while fetching reports."}
+        <p className="mt-2 text-sm leading-6 text-[#f5f3ea]/65">
+          Something went wrong while loading your dashboard. Please try again.
         </p>
         <button
           onClick={reset}
