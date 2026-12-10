@@ -23,7 +23,7 @@ type Report = {
 const navigation = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Reports", href: "/reports", icon: FileText },
-  { label: "Submit Issue", href: "/submit-issue", icon: Plus },
+  { label: "Submit Issue", href: "/reports/new", icon: Plus },
   { label: "Civic Memory", href: "/civic-memory", icon: BookMarked },
 ];
 const resolved = ["resolved", "closed", "done"];
@@ -95,7 +95,7 @@ export default async function DashboardPage() {
                 <div className="px-6 py-12 text-center">
                   <p className="font-medium text-white">No reports yet</p>
                   <p className="mt-2 text-sm text-slate-400">Submitted community issues will appear here.</p>
-                  <Link href="/submit-issue" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-lime-300 px-4 py-2 text-sm font-semibold text-[#10180a] hover:bg-lime-200">
+                  <Link href="/reports/new" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-lime-300 px-4 py-2 text-sm font-semibold text-[#10180a] hover:bg-lime-200">
                     <Plus className="h-4 w-4" aria-hidden="true" /> Submit an issue
                   </Link>
                 </div>
