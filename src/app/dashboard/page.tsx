@@ -2,13 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   AlertCircle,
-  BookMarked,
   CheckCircle2,
   FileText,
-  LayoutDashboard,
   Plus,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { AppSidebar } from "@/components/app-sidebar";
+import { RealtimeRefresh } from "@/components/realtime-refresh";
 
 type Report = {
   id?: string | number;
@@ -20,12 +20,6 @@ type Report = {
   created_at?: string | null;
 };
 
-const navigation = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Reports", href: "/reports", icon: FileText },
-  { label: "Submit Issue", href: "/reports/new", icon: Plus },
-  { label: "Civic Memory", href: "/civic-memory", icon: BookMarked },
-];
 const resolved = ["resolved", "closed", "done"];
 const open = ["open", "new", "pending", "in progress", "in_progress"];
 const value = (text?: string | null) => text?.trim() || "—";
@@ -49,18 +43,8 @@ export default async function DashboardPage() {
 
   return (
     <main className="min-h-screen bg-[#080f1e] text-slate-100 lg:flex">
-      <aside className="border-b border-white/10 bg-[#0c1526] p-4 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0 lg:p-6">
-        <Link href="/" className="font-semibold tracking-wide text-white">CivicPulse <span className="text-lime-300">AI</span></Link>
-        <nav aria-label="Main navigation" className="mt-5 flex gap-2 overflow-x-auto lg:flex-col">
-          {navigation.map(({ label, href, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={href === "/dashboard" ? "page" : undefined}
-              className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${href === "/dashboard" ? "bg-lime-300 font-semibold text-[#10180a]" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}>
-              <Icon className="h-4 w-4" aria-hidden="true" />{label}
-            </Link>
-          ))}
-        </nav>
-        <p className="mt-8 hidden truncate text-xs text-slate-500 lg:block">{user.email}</p>
-      </aside>
+      <AppSidebar activePath="/dashboard" />
+      <RealtimeRefresh />
 
       <section className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
         <header className="mb-8">

@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, LoaderCircle } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 
 const categories = [
   "Roads",
@@ -31,6 +30,7 @@ const inputClass =
 
 export default function NewReportPage() {
   const router = useRouter();
+  const submitting = useRef(false);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState("");
@@ -57,27 +57,41 @@ export default function NewReportPage() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
     setSubmitError("");
     if (!validate()) return;
 
+    submitting.current = true;
     setLoading(true);
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
+    let response: Response;
+    try {
+      response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: values.title,
+          description: values.description,
+          area: values.area,
+          category: values.category,
+        }),
+      });
+    } catch {
+      submitting.current = false;
+      setSubmitError("Could not connect to CivicPulse. Check your connection and try again.");
+      setLoading(false);
+      return;
+    }
+    if (response.status === 401) {
       router.replace("/login");
       return;
     }
-
-    const { error } = await supabase.from("reports").insert({
-      title: values.title.trim(),
-      description: values.description.trim(),
-      area: values.area.trim(),
-      category: values.category,
-      user_id: user.id,
-    });
-
-    if (error) {
-      setSubmitError("We couldn’t submit your issue. Check your connection and try again.");
+    if (!response.ok) {
+      const result: unknown = await response.json().catch(() => null);
+      const message = typeof result === "object" && result !== null && "error" in result && typeof result.error === "string"
+        ? result.error
+        : "We couldn’t submit your issue. Please try again.";
+      submitting.current = false;
+      setSubmitError(message);
       setLoading(false);
       return;
     }
