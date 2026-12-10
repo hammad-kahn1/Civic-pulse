@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookMarked, FileText, LayoutDashboard, Map, Plus, UserRound } from "lucide-react";
+import { BookMarked, FileText, LayoutDashboard, Map, Plus, ShieldCheck, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/logout-button";
 import { NotificationNavLink } from "@/components/notification-center";
@@ -30,7 +30,7 @@ export async function AppSidebar({ activePath }: { activePath: string }) {
         <span className="inline-flex items-center gap-2.5"><span className="brand-symbol"><span /></span><span>URBIX</span></span>
       </Link>
       <nav aria-label="Main navigation" className="mt-5 flex gap-2 overflow-x-auto lg:flex-col">
-        {links.map(({ label, href, icon: Icon }) => {
+        {[...links, ...(user.app_metadata?.role === "admin" ? [{ label: "Admin Center", href: "/admin", icon: ShieldCheck }] : [])].map(({ label, href, icon: Icon }) => {
           const active = activePath === href;
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}

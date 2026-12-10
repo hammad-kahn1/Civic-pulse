@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CalendarDays, MapPin, MessageSquareText } from "lucide-react";
 import { AdminReportUpdateForm } from "@/components/admin-report-update-form";
+import { AdminReportModerationForm } from "@/components/admin-report-moderation-form";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ReportTrackingActions } from "@/components/report-tracking-actions";
 import { Reveal } from "@/components/reveal";
@@ -28,6 +29,16 @@ type Activity = {
   event_type: string;
   description: string;
   actor_id: string | null;
+  created_at: string;
+};
+
+type ModerationEvent = {
+  id: string;
+  category: string;
+  decision: string;
+  reason: string;
+  actor_id: string | null;
+  related_report_id: string | number | null;
   created_at: string;
 };
 
@@ -77,6 +88,9 @@ export default async function ReportDetailPage({ params }: PageProps<"/reports/[
   const kinds = new Set((tracking ?? []).map((row) => row.kind));
   const voteCount = voteStats?.[0]?.vote_count ?? null;
   const isAdmin = user.app_metadata?.role === "admin";
+  const { data: moderationHistory, error: moderationHistoryError } = isAdmin
+    ? await supabase.from("report_moderation_events").select("id,category,decision,reason,actor_id,related_report_id,created_at").eq("report_id", report.id).order("created_at", { ascending: false })
+    : { data: null, error: null };
 
   return (
     <main className="page-transition min-h-screen bg-[#f6f4f2] text-[#17394b] lg:flex">
@@ -98,7 +112,11 @@ export default async function ReportDetailPage({ params }: PageProps<"/reports/[
               <div className="flex items-center gap-2"><MessageSquareText className="h-4 w-4 text-[#00668c]" aria-hidden="true" /><h2 className="text-lg font-semibold text-[#17394b]">Report activity</h2></div>
               {activityError ? <p role="alert" className="mt-4 rounded-lg border border-[#f1c4bd] bg-white p-4 text-sm text-[#963c34]">Activity history could not be loaded. Apply the report tracking migration and refresh.</p> : activity?.length ? <ol className="mt-5 space-y-0">{(activity as Activity[]).map((event, index) => <Reveal key={event.id} delay={Math.min(index, 5) * 45}><li className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-3 pb-6 last:pb-0"><span aria-hidden="true" className="relative mt-1.5 flex justify-center"><span className="z-10 h-2.5 w-2.5 rounded-full bg-[#00668c] ring-4 ring-[#eaf2f3]" />{index < (activity?.length ?? 0) - 1 ? <span className="absolute top-3 h-full w-px bg-[#dce4e5]" /> : null}</span><div><div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between"><h3 className="text-sm font-semibold text-[#17394b]">{eventTitles[event.event_type] || "Report activity"}</h3><time className="text-xs text-[#718993]">{dateLabel(event.created_at)}</time></div><p className="mt-1 text-sm leading-6 text-[#48606e]">{event.description}</p><p className="mt-1 text-xs text-[#91a0a6]">{activityActor(event)}</p></div></li></Reveal>)}</ol> : <p className="mt-4 rounded-lg border border-[#dce4e5] bg-white p-4 text-sm text-[#617986]">No report activity has been recorded yet.</p>}
             </section>
-            {isAdmin ? <section className="rounded-xl border border-[#dce4e5] bg-white p-5 sm:p-6"><p className="eyebrow"><span className="eyebrow-dot" />Administrator tools</p><h2 className="mt-2 text-lg font-semibold text-[#17394b]">Publish progress</h2><p className="mb-4 mt-1 text-sm leading-6 text-[#617986]">This update will be permanently added to the activity history.</p><AdminReportUpdateForm reportId={String(report.id)} currentStatus={report.status} /></section> : null}
+            {isAdmin ? <>
+              <section className="rounded-xl border border-[#dce4e5] bg-white p-5 sm:p-6"><p className="eyebrow"><span className="eyebrow-dot" />Administrator tools</p><h2 className="mt-2 text-lg font-semibold text-[#17394b]">Publish progress</h2><p className="mb-4 mt-1 text-sm leading-6 text-[#617986]">This update will be permanently added to the activity history.</p><AdminReportUpdateForm reportId={String(report.id)} currentStatus={report.status} /></section>
+              <section className="rounded-xl border border-[#dce4e5] bg-white p-5 sm:p-6"><p className="eyebrow"><span className="eyebrow-dot" />Content moderation</p><h2 className="mt-2 text-lg font-semibold text-[#17394b]">Record a review decision</h2><p className="mb-4 mt-1 text-sm leading-6 text-[#617986]">Moderation records are permanent and identify the administrator and related report.</p><AdminReportModerationForm reportId={String(report.id)} /></section>
+              <section className="rounded-xl border border-[#dce4e5] bg-white p-5 sm:p-6"><h2 className="text-lg font-semibold text-[#17394b]">Moderation history</h2>{moderationHistoryError ? <p role="alert" className="mt-3 text-sm text-[#963c34]">History is unavailable. Apply the admin control center migration.</p> : moderationHistory?.length ? <ol className="mt-4 space-y-4">{(moderationHistory as ModerationEvent[]).map((event) => <li key={event.id} className="border-l-2 border-[#43b7c5] pl-4"><div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-semibold capitalize text-[#17394b]">{event.category} · {event.decision.replaceAll("_", " ")}</p><time className="text-xs text-[#718993]">{dateLabel(event.created_at)}</time></div><p className="mt-1 text-sm leading-6 text-[#617986]">{event.reason}</p><p className="mt-1 text-xs text-[#91a0a6]">Administrator {event.actor_id ? `· ${event.actor_id.slice(0, 8)}` : "· account unavailable"}{event.related_report_id ? <> · <Link href={`/reports/${encodeURIComponent(String(event.related_report_id))}`} className="text-[#147b9a] hover:text-[#00668c]">Related report</Link></> : null}</p></li>)}</ol> : <p className="mt-3 text-sm text-[#718993]">No moderation decisions have been recorded.</p>}</section>
+            </> : null}
           </div>
           <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
             <section className="rounded-xl border border-[#dce4e5] bg-white p-5"><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#718993]">Community support</p><p className="mt-3 text-3xl font-semibold tracking-tight text-[#17394b]">{voteError || voteCount === null ? "—" : voteCount.toLocaleString()}</p><p className="mt-1 text-sm text-[#617986]">{voteCount === 1 ? "vote" : "votes"}</p>{voteError ? <p role="status" className="mt-2 text-xs text-[#963c34]">Vote count unavailable.</p> : null}</section>
