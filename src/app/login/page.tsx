@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { AuthFrame } from "@/components/auth-frame";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,18 +35,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-[#0b1220] px-4 py-16">
-      <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#111a2e] p-8 text-[#f5f3ea] shadow-2xl">
-        <div className="mb-8">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-[#c8ff3d]">
-            URBIX
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-          <p className="mt-1 text-sm text-[#f5f3ea]/60">
-            Sign in to your account to continue.
-          </p>
-        </div>
-
+    <AuthFrame eyebrow="Member access" title="Welcome back" description="Sign in to continue the work happening in your community.">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-medium">
@@ -59,7 +49,7 @@ export default function LoginPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
-              className="h-10 rounded-lg border border-white/15 bg-[#0b1220] px-3 text-sm text-[#f5f3ea] placeholder:text-[#f5f3ea]/30 focus:border-[#c8ff3d] focus:outline-none focus:ring-2 focus:ring-[#c8ff3d]/30"
+              className="h-10 rounded-lg border border-[#dce4e5] bg-white px-3 text-sm text-[#17394b] placeholder:text-[#91a0a6] focus:border-[#00668c] focus:outline-none focus:ring-2 focus:ring-[#43b7c5]/30"
             />
           </div>
 
@@ -75,7 +65,7 @@ export default function LoginPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="••••••••"
-              className="h-10 rounded-lg border border-white/15 bg-[#0b1220] px-3 text-sm text-[#f5f3ea] placeholder:text-[#f5f3ea]/30 focus:border-[#c8ff3d] focus:outline-none focus:ring-2 focus:ring-[#c8ff3d]/30"
+              className="h-10 rounded-lg border border-[#dce4e5] bg-white px-3 text-sm text-[#17394b] placeholder:text-[#91a0a6] focus:border-[#00668c] focus:outline-none focus:ring-2 focus:ring-[#43b7c5]/30"
             />
           </div>
 
@@ -91,22 +81,21 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 h-10 rounded-lg bg-[#c8ff3d] text-sm font-semibold text-[#0b1220] transition-colors hover:bg-[#d6ff66] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 h-10 rounded-lg bg-[#00668c] text-sm font-semibold text-white transition-colors hover:bg-[#0c7795] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#f5f3ea]/60">
+        <p className="mt-6 text-center text-sm text-[#17394b]/60">
           Need an account?{" "}
           <Link
             href="/signup"
-            className="font-semibold text-[#c8ff3d] hover:underline"
+            className="font-semibold text-[#00668c] hover:underline"
           >
             Sign up
           </Link>
         </p>
-      </div>
-    </main>
+    </AuthFrame>
   );
 }

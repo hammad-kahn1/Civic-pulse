@@ -25,7 +25,7 @@ export function LogoutButton() {
   return (
     <div>
       <button type="button" onClick={logout} disabled={loading}
-        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50">
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/10 hover:text-white disabled:opacity-50">
         <LogOut className="h-4 w-4" aria-hidden="true" />
         {loading ? "Signing out…" : "Sign out"}
       </button>

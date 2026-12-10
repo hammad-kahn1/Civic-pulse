@@ -26,7 +26,7 @@ const initialValues: FormValues = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#0b1425] px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-lime-300/60 focus:ring-2 focus:ring-lime-300/15";
+  "w-full rounded-xl border border-[#dce4e5] bg-white px-4 py-3 text-sm text-[#17394b] outline-none transition placeholder:text-[#91a0a6] focus:border-[#00668c]/60 focus:ring-2 focus:ring-[#43b7c5]/30";
 
 export default function NewReportPage() {
   const router = useRouter();
@@ -104,73 +104,73 @@ export default function NewReportPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#080f1e] px-4 py-8 text-slate-100 sm:px-6 sm:py-12">
+    <main className="page-transition min-h-screen bg-[#f6f4f2] px-4 py-8 text-[#17394b] sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-3xl">
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-lime-200">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-[#617986] transition hover:text-[#147b9a]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to dashboard
         </Link>
 
-        <header className="mb-7 mt-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-300">Community report</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Submit an issue</h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">
+        <header className="app-page-heading mb-7 mt-8">
+          <p className="eyebrow"><span className="eyebrow-dot" />Community report</p>
+          <h1 className="mt-3 text-4xl font-medium tracking-[-0.06em] text-[#17394b] sm:text-5xl">Submit an issue<span className="text-[#00668c]">.</span></h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#617986]">
             Share what needs attention in your area. Add enough detail to help your community understand the issue.
           </p>
         </header>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-5 rounded-2xl border border-white/[0.08] bg-[#101a2c] p-5 sm:p-8">
+        <form onSubmit={handleSubmit} noValidate className="app-surface space-y-5 p-5 sm:p-8">
           {success ? (
-            <p role="status" className="flex items-center gap-2 rounded-xl border border-lime-300/20 bg-lime-300/[0.08] px-4 py-3 text-sm text-lime-100">
+            <p role="status" className="flex items-center gap-2 rounded-xl border border-[#00668c]/20 bg-[#00668c]/[0.08] px-4 py-3 text-sm text-[#186783]">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Issue submitted. Taking you to the dashboard…
             </p>
           ) : null}
 
           <div>
-            <label htmlFor="title" className="mb-2 block text-sm font-medium text-slate-200">Issue title</label>
+            <label htmlFor="title" className="mb-2 block text-sm font-medium text-[#17394b]">Issue title</label>
             <input id="title" name="title" required maxLength={160} value={values.title}
               onChange={(event) => updateField("title", event.target.value)}
               placeholder="e.g. Pothole on Maple Street" className={inputClass}
               aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? "title-error" : undefined} />
-            {errors.title ? <p id="title-error" className="mt-1.5 text-xs text-rose-300">{errors.title}</p> : null}
+            {errors.title ? <p id="title-error" className="mt-1.5 text-xs text-[#963c34]">{errors.title}</p> : null}
           </div>
 
           <div>
-            <label htmlFor="description" className="mb-2 block text-sm font-medium text-slate-200">Description</label>
+            <label htmlFor="description" className="mb-2 block text-sm font-medium text-[#17394b]">Description</label>
             <textarea id="description" name="description" required rows={5} maxLength={3000}
               value={values.description} onChange={(event) => updateField("description", event.target.value)}
               placeholder="Describe what happened, where it is, and how it affects the community."
               className={`${inputClass} resize-y`} aria-invalid={Boolean(errors.description)}
               aria-describedby={errors.description ? "description-error" : undefined} />
-            {errors.description ? <p id="description-error" className="mt-1.5 text-xs text-rose-300">{errors.description}</p> : null}
+            {errors.description ? <p id="description-error" className="mt-1.5 text-xs text-[#963c34]">{errors.description}</p> : null}
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="area" className="mb-2 block text-sm font-medium text-slate-200">Area</label>
+              <label htmlFor="area" className="mb-2 block text-sm font-medium text-[#17394b]">Area</label>
               <input id="area" name="area" required maxLength={160} value={values.area}
                 onChange={(event) => updateField("area", event.target.value)}
                 placeholder="Neighborhood, street or landmark" className={inputClass}
                 aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? "area-error" : undefined} />
-              {errors.area ? <p id="area-error" className="mt-1.5 text-xs text-rose-300">{errors.area}</p> : null}
+              {errors.area ? <p id="area-error" className="mt-1.5 text-xs text-[#963c34]">{errors.area}</p> : null}
             </div>
             <div>
-              <label htmlFor="category" className="mb-2 block text-sm font-medium text-slate-200">Category</label>
+              <label htmlFor="category" className="mb-2 block text-sm font-medium text-[#17394b]">Category</label>
               <select id="category" name="category" required value={values.category}
                 onChange={(event) => updateField("category", event.target.value)} className={inputClass}
                 aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? "category-error" : undefined}>
                 <option value="" disabled>Select a category</option>
                 {categories.map((category) => <option key={category} value={category}>{category}</option>)}
               </select>
-              {errors.category ? <p id="category-error" className="mt-1.5 text-xs text-rose-300">{errors.category}</p> : null}
+              {errors.category ? <p id="category-error" className="mt-1.5 text-xs text-[#963c34]">{errors.category}</p> : null}
             </div>
           </div>
 
-          {submitError ? <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] px-4 py-3 text-sm text-rose-200">{submitError}</p> : null}
+          {submitError ? <p role="alert" className="rounded-xl border border-[#f1c4bd] bg-[#fff1ee] px-4 py-3 text-sm text-[#963c34]">{submitError}</p> : null}
 
-          <div className="flex flex-col-reverse gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:justify-end">
-            <Link href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 px-5 text-sm font-medium text-slate-300 transition hover:bg-white/[0.04] hover:text-white">Cancel</Link>
+          <div className="flex flex-col-reverse gap-3 border-t border-[#dce4e5] pt-5 sm:flex-row sm:justify-end">
+            <Link href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#dce4e5] px-5 text-sm font-medium text-[#48606e] transition hover:bg-[#edf2f2] hover:text-[#17394b]">Cancel</Link>
             <button type="submit" disabled={loading || success}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-lime-300 px-5 text-sm font-semibold text-[#10180a] transition hover:bg-lime-200 disabled:cursor-not-allowed disabled:opacity-60">
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#00668c] px-5 text-sm font-semibold text-white transition hover:bg-[#0c7795] disabled:cursor-not-allowed disabled:opacity-60">
               {loading ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               {loading ? "Submitting…" : "Submit issue"}
             </button>

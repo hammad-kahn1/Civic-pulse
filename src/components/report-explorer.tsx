@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUp, LoaderCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { Reveal } from "@/components/reveal";
 
 export type CivicReport = {
   id: string | number;
@@ -68,44 +69,46 @@ export function ReportExplorer({
   }
 
   if (errorMessage) {
-    return <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-5 text-sm text-rose-100">{errorMessage}</p>;
+    return <p role="alert" className="rounded-xl border border-[#f1c4bd] bg-[#fff1ee] p-5 text-sm text-[#963c34]">{errorMessage}</p>;
   }
 
   if (reports.length === 0) {
-    return <div className="rounded-2xl border border-white/[0.08] bg-[#101a2c] px-6 py-12 text-center">
-      <h2 className="font-semibold text-white">No reports yet</h2>
-      <p className="mt-2 text-sm text-slate-400">Be the first to share a civic issue in your community.</p>
+    return <div className="rounded-lg border border-[#dce4e5] bg-white px-6 py-12 text-center">
+      <h2 className="font-semibold text-[#17394b]">No reports yet</h2>
+      <p className="mt-2 text-sm text-[#617986]">Be the first to share a civic issue in your community.</p>
     </div>;
   }
 
   return <div className="space-y-4">
-    {error ? <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-4 text-sm text-rose-100">{error}</p> : null}
-    {reports.map((report) => {
+    {error ? <p role="alert" className="rounded-xl border border-[#f1c4bd] bg-[#fff1ee] p-4 text-sm text-[#963c34]">{error}</p> : null}
+    {reports.map((report, index) => {
       const stats = voteStats.find((item) => item.report_id === String(report.id));
       const pending = pendingId === String(report.id);
-      return <article key={String(report.id)} className="rounded-2xl border border-white/[0.08] bg-[#101a2c] p-5 sm:p-6">
+      return <Reveal key={String(report.id)} delay={Math.min(index, 4) * 45}>
+      <article className="report-surface app-surface p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold text-white">{report.title || "Untitled report"}</h2>
-              <span className="rounded-full border border-lime-300/15 bg-lime-300/[0.07] px-2.5 py-1 text-xs text-lime-100">{report.category || "Other"}</span>
+              <h2 className="text-lg font-semibold text-[#17394b]">{report.title || "Untitled report"}</h2>
+              <span className="rounded-full border border-[#00668c]/15 bg-[#00668c]/[0.07] px-2.5 py-1 text-xs text-[#186783]">{report.category || "Other"}</span>
             </div>
-            <p className="mt-2 text-sm text-slate-400">{report.area || "Area not provided"} <span aria-hidden="true">·</span> {report.priority || "Priority pending"} <span aria-hidden="true">·</span> {report.status || "Status pending"}</p>
-            <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-300">{report.description}</p>
-            {report.ai_summary ? <div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-lime-200">AI summary <span className="normal-case text-slate-500">· {report.ai_analysis_source === "demo" ? "Demo analysis" : "AI suggestion"}</span></p>
-              <p className="mt-2 text-sm leading-6 text-slate-300">{report.ai_summary}</p>
-              {report.ai_suggested_action ? <p className="mt-2 text-xs leading-5 text-slate-500"><span className="font-medium text-slate-400">Suggested action:</span> {report.ai_suggested_action} This is a suggestion, not an official decision.</p> : null}
+            <p className="mt-2 text-sm text-[#617986]">{report.area || "Area not provided"} <span aria-hidden="true">·</span> {report.priority || "Priority pending"} <span aria-hidden="true">·</span> {report.status || "Status pending"}</p>
+            <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-[#48606e]">{report.description}</p>
+            {report.ai_summary ? <div className="mt-4 rounded-xl border border-[#dce4e5] bg-[#f1f4f4] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#147b9a]">AI summary <span className="normal-case text-[#718993]">· {report.ai_analysis_source === "demo" ? "Demo analysis" : "AI suggestion"}</span></p>
+              <p className="mt-2 text-sm leading-6 text-[#48606e]">{report.ai_summary}</p>
+              {report.ai_suggested_action ? <p className="mt-2 text-xs leading-5 text-[#718993]"><span className="font-medium text-[#617986]">Suggested action:</span> {report.ai_suggested_action} This is a suggestion, not an official decision.</p> : null}
             </div> : null}
           </div>
           <button type="button" onClick={() => void toggleVote(report)} disabled={pending}
             aria-pressed={stats?.voted_by_me ?? false}
-            className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition disabled:opacity-50 ${stats?.voted_by_me ? "border-lime-300/30 bg-lime-300/10 text-lime-100" : "border-white/10 text-slate-300 hover:border-lime-300/30 hover:text-lime-100"}`}>
+            className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition disabled:opacity-50 ${stats?.voted_by_me ? "border-[#00668c]/30 bg-[#00668c]/10 text-[#186783]" : "border-[#dce4e5] text-[#48606e] hover:border-[#00668c]/30 hover:text-[#186783]"}`}>
             {pending ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowUp className="h-4 w-4" aria-hidden="true" />}
             {stats?.voted_by_me ? "Voted" : "Upvote"} · {stats?.vote_count ?? 0}
           </button>
         </div>
-      </article>;
+      </article>
+      </Reveal>;
     })}
   </div>;
 }

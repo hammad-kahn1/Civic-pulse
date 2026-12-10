@@ -3,6 +3,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { ReportExplorer, type CivicReport, type VoteStat } from "@/components/report-explorer";
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 export default async function ReportsPage() {
   const supabase = await createClient();
@@ -19,17 +21,18 @@ export default async function ReportsPage() {
     : { data: [], error: null };
 
   return (
-    <main className="min-h-screen bg-[#080f1e] text-slate-100 lg:flex">
+    <main className="page-transition min-h-screen bg-[#f6f4f2] text-[#17394b] lg:flex">
       <AppSidebar activePath="/reports" />
       <RealtimeRefresh />
       <section className="mx-auto w-full max-w-5xl px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
-        <header className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-300">Community signal</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Reports</h1>
-          <p className="mt-2 text-sm text-slate-400">Review civic issues and support the reports that matter to you.</p>
+        <header className="app-page-heading mb-8 flex flex-col gap-5 border-b border-[#dce4e5] pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="eyebrow"><span className="eyebrow-dot" />Community signal</p>
+          <h1 className="mt-3 text-4xl font-medium tracking-[-0.06em] text-[#17394b]">Reports<span className="text-[#00668c]">.</span></h1>
+          <p className="mt-2 text-sm text-[#617986]">Review local issues and support the reports that matter to you.</p></div>
+          <Link href="/reports/new" className="button button-primary w-fit">Submit issue <Plus size={16} /></Link>
         </header>
-        {error ? <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-5 text-sm text-rose-100">Reports could not be loaded. Please refresh and try again.</p> :
-          statsError ? <p role="alert" className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-4 text-sm text-rose-100">Vote totals are unavailable. Check that the URBIX database migration has been applied.</p> : null}
+        {error ? <p role="alert" className="rounded-xl border border-[#f1c4bd] bg-[#fff1ee] p-5 text-sm text-[#963c34]">Reports could not be loaded. Please refresh and try again.</p> :
+          statsError ? <p role="alert" className="mb-4 rounded-xl border border-[#f1c4bd] bg-[#fff1ee] p-4 text-sm text-[#963c34]">Vote totals are unavailable. Check that the URBIX database migration has been applied.</p> : null}
         {!error ? <ReportExplorer key={JSON.stringify([reports, stats ?? []])} initialReports={reports} initialVoteStats={(stats ?? []) as VoteStat[]} /> : null}
       </section>
     </main>
