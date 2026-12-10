@@ -19,6 +19,8 @@ type Submission = {
   description: string;
   area: string;
   category: Category;
+  latitude?: number;
+  longitude?: number;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -27,10 +29,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function validSubmission(value: unknown): Submission | null {
   if (!isRecord(value)) return null;
-  const allowed = ["title", "description", "area", "category"];
+  const allowed = ["title", "description", "area", "category", "latitude", "longitude"];
   if (Object.keys(value).some((key) => !allowed.includes(key))) return null;
 
-  const { title, description, area, category } = value;
+  const { title, description, area, category, latitude, longitude } = value;
+  const hasLatitude = Object.hasOwn(value, "latitude");
+  const hasLongitude = Object.hasOwn(value, "longitude");
   if (
     typeof title !== "string" || title.trim().length < 4 || title.trim().length > 160 ||
     typeof description !== "string" || description.trim().length < 10 || description.trim().length > 3000 ||
@@ -38,7 +42,16 @@ function validSubmission(value: unknown): Submission | null {
     typeof category !== "string" || !categories.includes(category as Category)
   ) return null;
 
-  return { title: title.trim(), description: description.trim(), area: area.trim(), category: category as Category };
+  if (hasLatitude !== hasLongitude) return null;
+  if (hasLatitude && (
+    typeof latitude !== "number" || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+    typeof longitude !== "number" || !Number.isFinite(longitude) || longitude < -180 || longitude > 180
+  )) return null;
+
+  return {
+    title: title.trim(), description: description.trim(), area: area.trim(), category: category as Category,
+    ...(hasLatitude ? { latitude: latitude as number, longitude: longitude as number } : {}),
+  };
 }
 
 function validatedAnalysis(value: unknown, source: Analysis["source"]): Analysis | null {
@@ -101,7 +114,12 @@ async function analyze(submission: Submission): Promise<Analysis | null> {
         },
         {
           role: "user",
-          content: JSON.stringify({ ...submission }),
+          content: JSON.stringify({
+            title: submission.title,
+            description: submission.description,
+            area: submission.area,
+            category: submission.category,
+          }),
         },
       ],
     }),
@@ -164,6 +182,9 @@ export async function POST(request: Request) {
       ai_suggested_action: analysis.suggestedAction,
       ai_analysis_source: analysis.source,
       user_id: user.id,
+      ...(submission.latitude !== undefined && submission.longitude !== undefined
+        ? { latitude: submission.latitude, longitude: submission.longitude }
+        : {}),
     })
     .select("id")
     .single();

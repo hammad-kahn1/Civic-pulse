@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowLeft, CheckCircle2, LoaderCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, LoaderCircle, LocateFixed } from "lucide-react";
 
 const categories = [
   "Roads",
@@ -36,6 +36,34 @@ export default function NewReportPage() {
   const [submitError, setSubmitError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationMessage, setLocationMessage] = useState("");
+  const [locationLoading, setLocationLoading] = useState(false);
+
+  function captureLocation() {
+    setLocationMessage("");
+    if (!navigator.geolocation) {
+      setLocationMessage("Location sharing is unavailable in this browser.");
+      return;
+    }
+    setLocationLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (Number.isFinite(coords.latitude) && Number.isFinite(coords.longitude) && Math.abs(coords.latitude) <= 90 && Math.abs(coords.longitude) <= 180) {
+          setLocation({ latitude: coords.latitude, longitude: coords.longitude });
+          setLocationMessage("Your location will be attached to this report.");
+        } else {
+          setLocationMessage("The location returned by your device was not valid.");
+        }
+        setLocationLoading(false);
+      },
+      () => {
+        setLocationMessage("Location was not shared. You can submit without coordinates.");
+        setLocationLoading(false);
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 },
+    );
+  }
 
   function validate() {
     const nextErrors: FieldErrors = {};
@@ -73,6 +101,7 @@ export default function NewReportPage() {
           description: values.description,
           area: values.area,
           category: values.category,
+          ...(location ? { latitude: location.latitude, longitude: location.longitude } : {}),
         }),
       });
     } catch {
@@ -164,6 +193,22 @@ export default function NewReportPage() {
               {errors.category ? <p id="category-error" className="mt-1.5 text-xs text-[#963c34]">{errors.category}</p> : null}
             </div>
           </div>
+
+          <section className="rounded-xl border border-[#dce4e5] bg-[#f7f9f8] p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+            <div>
+              <h2 className="text-sm font-medium text-[#17394b]">Add a map location <span className="font-normal text-[#718993]">(optional)</span></h2>
+              <p className="mt-1 text-xs leading-5 text-[#617986]">Your device location is only requested when you choose the button.</p>
+              {location ? <p className="mt-1 text-xs text-[#186783]">Location attached: {location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}</p> : null}
+              {locationMessage ? <p role="status" className="mt-1 text-xs text-[#617986]">{locationMessage}</p> : null}
+            </div>
+            <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
+              {location ? <button type="button" onClick={() => { setLocation(null); setLocationMessage("Location removed from this report."); }} className="min-h-10 rounded-lg border border-[#dce4e5] px-3 text-sm text-[#48606e] transition hover:bg-white">Remove</button> : null}
+              <button type="button" onClick={captureLocation} disabled={locationLoading || loading || success} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#00668c]/25 bg-white px-3 text-sm font-medium text-[#186783] transition hover:border-[#00668c]/45 disabled:opacity-60">
+                {locationLoading ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LocateFixed className="h-4 w-4" aria-hidden="true" />}
+                {locationLoading ? "Getting location…" : location ? "Update location" : "Use my location"}
+              </button>
+            </div>
+          </section>
 
           {submitError ? <p role="alert" className="rounded-xl border border-[#f1c4bd] bg-[#fff1ee] px-4 py-3 text-sm text-[#963c34]">{submitError}</p> : null}
 

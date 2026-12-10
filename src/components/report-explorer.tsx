@@ -85,7 +85,7 @@ export function ReportExplorer({
       const stats = voteStats.find((item) => item.report_id === String(report.id));
       const pending = pendingId === String(report.id);
       return <Reveal key={String(report.id)} delay={Math.min(index, 4) * 45}>
-      <article className="report-surface app-surface p-5 sm:p-6">
+      <article id={`report-${report.id}`} className="report-surface app-surface scroll-mt-6 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">

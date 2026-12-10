@@ -464,3 +464,80 @@ button {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   .reveal-ready { opacity: 1; transform: none; }
 }
+
+.urbix-map-marker-wrap {
+  background: transparent;
+  border: 0;
+}
+
+.urbix-map-marker {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 3px;
+  background: var(--marker-color, #00668c);
+  box-shadow: 0 2px 8px rgb(23 57 75 / 30%);
+  transform: rotate(-45deg);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.urbix-map-marker > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: white;
+  transform: rotate(45deg);
+}
+
+.urbix-map-marker-wrap:hover .urbix-map-marker,
+.urbix-map-marker-wrap:focus .urbix-map-marker {
+  box-shadow: 0 0 0 5px rgb(0 102 140 / 15%), 0 3px 10px rgb(23 57 75 / 32%);
+  transform: rotate(-45deg) scale(1.1);
+}
+
+.urbix-map-marker-wrap.priority-high .urbix-map-marker {
+  box-shadow: 0 0 0 3px #b2d93d, 0 2px 8px rgb(23 57 75 / 30%);
+}
+
+.urbix-map-marker-wrap.priority-low .urbix-map-marker {
+  border-style: dashed;
+}
+
+.marker-cluster-small,
+.marker-cluster-medium,
+.marker-cluster-large {
+  width: 40px;
+  height: 40px;
+  background-color: rgb(0 102 140 / 18%);
+  background-clip: padding-box;
+  border-radius: 50%;
+}
+
+.marker-cluster-small div,
+.marker-cluster-medium div,
+.marker-cluster-large div {
+  border: 1px solid rgb(255 255 255 / 88%);
+  width: 30px;
+  height: 30px;
+  margin-left: 5px;
+  margin-top: 5px;
+  background-color: #00668c;
+  color: white;
+  border-radius: 50%;
+  text-align: center;
+  font: 600 12px/30px Arial, sans-serif;
+}
+
+.urbix-map .leaflet-control-zoom a {
+  color: #17394b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .urbix-map-marker,
+  .urbix-map-marker-wrap:hover .urbix-map-marker,
+  .urbix-map-marker-wrap:focus .urbix-map-marker {
+    transition: none;
+  }
+}

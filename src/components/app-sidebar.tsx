@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookMarked, FileText, LayoutDashboard, Plus } from "lucide-react";
+import { BookMarked, FileText, LayoutDashboard, Map, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/logout-button";
 
 const links = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Issue Map", href: "/map", icon: Map },
   { label: "Reports", href: "/reports", icon: FileText },
   { label: "Submit Issue", href: "/reports/new", icon: Plus },
   { label: "Civic Memory", href: "/civic-memory", icon: BookMarked },
