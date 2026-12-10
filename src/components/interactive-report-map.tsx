@@ -171,7 +171,7 @@ export function InteractiveReportMap({ reports }: { reports: MapReport[] }) {
                 <p className="mt-4 flex items-start gap-2 text-sm text-[#48606e]"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#00668c]" aria-hidden="true" />{selected.area || "Area not provided"}{isMappable(selected) ? <span className="text-xs text-[#91a0a6]">({selected.latitude!.toFixed(4)}, {selected.longitude!.toFixed(4)})</span> : <span className="text-xs text-[#91a0a6]">Location unavailable</span>}</p>
                 <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-[#48606e]">{selected.description || "No description provided."}</p>
                 <p className="mt-4 flex items-center gap-2 text-xs text-[#718993]"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />Submitted {formatDate(selected.created_at)}</p>
-                <Link href={`/reports#report-${encodeURIComponent(String(selected.id))}`} className="button button-primary mt-5 w-full justify-center">View full report</Link>
+                <Link href={`/reports/${encodeURIComponent(String(selected.id))}`} className="button button-primary mt-5 w-full justify-center">View full report</Link>
               </section>
             ) : <section className="rounded-xl border border-[#dce4e5] bg-white p-5"><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#718993]">Selected report</p><p className="mt-2 text-sm leading-6 text-[#617986]">Select a marker or a report without a location to review its details.</p></section>}
             <section aria-label="Reports without coordinates" className="overflow-hidden rounded-xl border border-[#dce4e5] bg-white">

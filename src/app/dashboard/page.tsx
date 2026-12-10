@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AppSidebar } from "@/components/app-sidebar";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { Reveal } from "@/components/reveal";
+import { DashboardTrackingSections } from "@/components/report-tracking-actions";
 
 type Report = {
   id?: string | number;
@@ -36,6 +37,15 @@ export default async function DashboardPage() {
     .select("*")
     .order("created_at", { ascending: false });
   const reports = (data ?? []) as Report[];
+  const { data: trackingRows, error: trackingError } = await supabase
+    .from("report_tracking")
+    .select("report_id,kind")
+    .eq("user_id", user.id);
+  const tracking = trackingRows ?? [];
+  const followedIds = new Set(tracking.filter((row) => row.kind === "follow").map((row) => String(row.report_id)));
+  const savedIds = new Set(tracking.filter((row) => row.kind === "bookmark").map((row) => String(row.report_id)));
+  const followedReports = reports.filter((report): report is Report & { id: string | number } => report.id !== undefined && followedIds.has(String(report.id)));
+  const savedReports = reports.filter((report): report is Report & { id: string | number } => report.id !== undefined && savedIds.has(String(report.id)));
   const stats = [
     { label: "Total Reports", count: reports.length, icon: FileText },
     { label: "Open Issues", count: reports.filter((r) => open.includes(status(r.status))).length, icon: AlertCircle },
@@ -102,7 +112,7 @@ export default async function DashboardPage() {
                     <tbody className="divide-y divide-[#dce4e5]">
                       {reports.slice(0, 10).map((report, i) => (
                         <tr key={String(report.id ?? i)} className="transition-colors hover:bg-[#edf2f2]">
-                          <td className="max-w-xs truncate px-5 py-4 font-medium text-[#17394b] sm:px-6">{value(report.title)}</td>
+                          <td className="max-w-xs truncate px-5 py-4 font-medium text-[#17394b] sm:px-6">{report.id !== undefined ? <Link href={`/reports/${encodeURIComponent(String(report.id))}`} className="hover:text-[#00668c]">{value(report.title)}</Link> : value(report.title)}</td>
                           <td className="px-4 py-4 text-[#617986]">{value(report.area)}</td>
                           <td className="px-4 py-4 text-[#617986]">{value(report.category)}</td>
                           <td className="px-4 py-4 text-[#147b9a]">{value(report.priority)}</td>
@@ -114,6 +124,7 @@ export default async function DashboardPage() {
                 </div>
               )}
             </section>
+            <DashboardTrackingSections followed={followedReports} saved={savedReports} loadError={Boolean(trackingError)} />
           </>
         )}
       </section>

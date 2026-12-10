@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowUp, LoaderCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Reveal } from "@/components/reveal";
@@ -89,7 +90,7 @@ export function ReportExplorer({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold text-[#17394b]">{report.title || "Untitled report"}</h2>
+              <h2 className="text-lg font-semibold text-[#17394b]"><Link href={`/reports/${encodeURIComponent(String(report.id))}`} className="transition hover:text-[#00668c]">{report.title || "Untitled report"}</Link></h2>
               <span className="rounded-full border border-[#00668c]/15 bg-[#00668c]/[0.07] px-2.5 py-1 text-xs text-[#186783]">{report.category || "Other"}</span>
             </div>
             <p className="mt-2 text-sm text-[#617986]">{report.area || "Area not provided"} <span aria-hidden="true">·</span> {report.priority || "Priority pending"} <span aria-hidden="true">·</span> {report.status || "Status pending"}</p>
