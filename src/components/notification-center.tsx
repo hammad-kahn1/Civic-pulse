@@ -42,7 +42,17 @@ export function NotificationNavLink({ userId, initialUnreadCount, active }: { us
         if (payload.eventType === "UPDATE" && previous.read_at != null && next.read_at == null) setUnreadCount((count) => count + 1);
         if (payload.eventType === "DELETE" && previous.read_at == null) setUnreadCount((count) => Math.max(0, count - 1));
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status !== "SUBSCRIBED") return;
+        void supabase
+          .from("urbix_notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+          .is("read_at", null)
+          .then(({ count, error }) => {
+            if (!error) setUnreadCount(count ?? 0);
+          });
+      });
 
     return () => { void supabase.removeChannel(channel); };
   }, [userId]);
