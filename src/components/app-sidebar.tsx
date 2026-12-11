@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookMarked, FileText, LayoutDashboard, Map, Plus, ShieldCheck, UserRound } from "lucide-react";
+import { BarChart3, BookMarked, FileText, LayoutDashboard, Map, Plus, ShieldCheck, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/logout-button";
 import { NotificationNavLink } from "@/components/notification-center";
@@ -10,6 +10,7 @@ const links = [
   { label: "Issue Map", href: "/map", icon: Map },
   { label: "Reports", href: "/reports", icon: FileText },
   { label: "Submit Issue", href: "/reports/new", icon: Plus },
+  { label: "Analytics", href: "/analytics", icon: BarChart3 },
   { label: "Civic Memory", href: "/civic-memory", icon: BookMarked },
   { label: "My Profile", href: "/profile", icon: UserRound },
 ];
