@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowLeft, CheckCircle2, LoaderCircle, LocateFixed } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, LoaderCircle, LocateFixed } from "lucide-react";
 
 const categories = [
   "Roads",
@@ -13,16 +13,19 @@ const categories = [
   "Streetlights",
   "Other",
 ] as const;
+const priorities = ["Low", "Medium", "High"] as const;
 
-type FieldName = "title" | "description" | "area" | "category";
+type FieldName = "title" | "description" | "area" | "category" | "priority";
 type FieldErrors = Partial<Record<FieldName, string>>;
 type FormValues = Record<FieldName, string>;
+type SimilarReport = { id: string; title: string; area: string; category: string; status: string | null; created_at: string | null; reasons: string[] };
 
 const initialValues: FormValues = {
   title: "",
   description: "",
   area: "",
   category: "",
+  priority: "",
 };
 
 const inputClass =
@@ -31,10 +34,14 @@ const inputClass =
 export default function NewReportPage() {
   const router = useRouter();
   const submitting = useRef(false);
+  const skipSimilarityCheck = useRef(false);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [similarReports, setSimilarReports] = useState<SimilarReport[]>([]);
+  const [similarityNote, setSimilarityNote] = useState("");
+  const [reviewingMatches, setReviewingMatches] = useState(false);
   const [loading, setLoading] = useState(false);
   const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [locationMessage, setLocationMessage] = useState("");
@@ -73,6 +80,9 @@ export default function NewReportPage() {
     if (!categories.some((category) => category === values.category)) {
       nextErrors.category = "Choose a category for this issue.";
     }
+    if (!priorities.some((priority) => priority === values.priority)) {
+      nextErrors.priority = "Choose the urgency reported for this issue.";
+    }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   }
@@ -81,6 +91,10 @@ export default function NewReportPage() {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
     setSubmitError("");
+    skipSimilarityCheck.current = false;
+    setReviewingMatches(false);
+    setSimilarReports([]);
+    setSimilarityNote("");
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -91,6 +105,50 @@ export default function NewReportPage() {
 
     submitting.current = true;
     setLoading(true);
+    setSimilarityNote("");
+    if (!skipSimilarityCheck.current) {
+      try {
+        const check = await fetch("/api/reports/similar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: values.title,
+            description: values.description,
+            area: values.area,
+            category: values.category,
+            ...(location ? { latitude: location.latitude, longitude: location.longitude } : {}),
+          }),
+        });
+        const payload: unknown = await check.json().catch(() => null);
+        if (check.status === 401) {
+          router.replace("/login");
+          return;
+        }
+        if (check.ok && typeof payload === "object" && payload !== null && "matches" in payload && Array.isArray(payload.matches)) {
+          const matches = payload.matches.filter((item): item is SimilarReport => typeof item === "object" && item !== null &&
+            "id" in item && typeof item.id === "string" && "title" in item && typeof item.title === "string" &&
+            "area" in item && typeof item.area === "string" && "category" in item && typeof item.category === "string" &&
+            "reasons" in item && Array.isArray(item.reasons) && item.reasons.every((reason: unknown) => typeof reason === "string"));
+          if (matches.length) {
+            submitting.current = false;
+            setSimilarReports(matches);
+            setReviewingMatches(true);
+            setLoading(false);
+            return;
+          }
+          if ("incomplete" in payload && payload.incomplete === true) setSimilarityNote("Some report sources could not be checked. You can still submit, but review the records before continuing.");
+        } else {
+          const message = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string" ? payload.error : "Related reports could not be checked.";
+          setSimilarityNote(`${message} You can still submit your report.`);
+        }
+      } catch {
+        setSimilarityNote("Related reports could not be checked. You can still submit your report.");
+      }
+    }
+    await sendReport();
+  }
+
+  async function sendReport() {
     let response: Response;
     try {
       response = await fetch("/api/reports", {
@@ -101,6 +159,7 @@ export default function NewReportPage() {
           description: values.description,
           area: values.area,
           category: values.category,
+          priority: values.priority,
           ...(location ? { latitude: location.latitude, longitude: location.longitude } : {}),
         }),
       });
@@ -125,11 +184,25 @@ export default function NewReportPage() {
       return;
     }
 
+    const result: unknown = await response.json().catch(() => null);
+    if (typeof result === "object" && result !== null && "analysisNote" in result && typeof result.analysisNote === "string") {
+      setSimilarityNote(result.analysisNote);
+    }
+
     setSuccess(true);
     window.setTimeout(() => {
       router.replace("/dashboard");
       router.refresh();
     }, 700);
+  }
+
+  async function continueWithDistinctIssue() {
+    if (submitting.current) return;
+    submitting.current = true;
+    skipSimilarityCheck.current = true;
+    setReviewingMatches(false);
+    setLoading(true);
+    await sendReport();
   }
 
   return (
@@ -192,7 +265,20 @@ export default function NewReportPage() {
               </select>
               {errors.category ? <p id="category-error" className="mt-1.5 text-xs text-[#963c34]">{errors.category}</p> : null}
             </div>
+            <div>
+              <label htmlFor="priority" className="mb-2 block text-sm font-medium text-[#17394b]">Reported urgency</label>
+              <select id="priority" name="priority" required value={values.priority}
+                onChange={(event) => updateField("priority", event.target.value)} className={inputClass}
+                aria-invalid={Boolean(errors.priority)} aria-describedby={errors.priority ? "priority-error" : "priority-help"}>
+                <option value="" disabled>How urgent does it seem?</option>
+                {priorities.map((priority) => <option key={priority} value={priority}>{priority}</option>)}
+              </select>
+              {errors.priority ? <p id="priority-error" className="mt-1.5 text-xs text-[#963c34]">{errors.priority}</p> : <p id="priority-help" className="mt-1.5 text-xs leading-5 text-[#718993]">This is your assessment. Administrators make official priority decisions.</p>}
+            </div>
           </div>
+
+          {reviewingMatches ? <section aria-labelledby="similar-reports-heading" className="rounded-xl border border-[#eadbb5] bg-[#fffaf0] p-4 sm:p-5"><div className="flex items-start gap-3"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#98751e]" aria-hidden="true"/><div className="min-w-0 flex-1"><h2 id="similar-reports-heading" className="font-semibold text-[#17394b]">These reports may describe a related issue</h2><p className="mt-1 text-xs leading-5 text-[#617986]">The match is a heuristic based on report text, category, area, and available coordinates. It is not a decision and will not block a distinct report.</p><ul className="mt-3 space-y-2">{similarReports.map((match) => <li key={match.id} className="rounded-lg border border-[#eadbb5]/70 bg-white p-3"><Link href={`/reports/${encodeURIComponent(match.id)}`} target="_blank" className="font-medium text-sm text-[#147b9a] hover:text-[#00668c]">{match.title} ↗</Link><p className="mt-1 text-xs text-[#718993]">{match.area} · {match.category}{match.status ? ` · ${match.status}` : ""}</p><ul className="mt-2 flex flex-wrap gap-1.5">{match.reasons.map((reason) => <li key={reason} className="rounded-full bg-[#f7f2e5] px-2 py-1 text-[10px] text-[#765e2a]">{reason}</li>)}</ul></li>)}</ul><div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={() => { setReviewingMatches(false); setSimilarReports([]); }} className="min-h-10 rounded-lg border border-[#dce4e5] bg-white px-4 text-sm font-medium text-[#48606e]">Revise my report</button><button type="button" onClick={continueWithDistinctIssue} disabled={loading} className="min-h-10 rounded-lg bg-[#00668c] px-4 text-sm font-semibold text-white disabled:opacity-60">{loading ? "Submitting…" : "Continue, this is distinct"}</button></div></div></div></section> : null}
+          {similarityNote ? <p role="status" className="rounded-lg border border-[#dce4e5] bg-white px-4 py-3 text-xs leading-5 text-[#617986]">{similarityNote}</p> : null}
 
           <section className="rounded-xl border border-[#dce4e5] bg-[#f7f9f8] p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
             <div>

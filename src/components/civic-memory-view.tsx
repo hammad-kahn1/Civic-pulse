@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { CivicReport } from "@/components/report-explorer";
 import { Reveal } from "@/components/reveal";
 
@@ -48,7 +49,7 @@ export function CivicMemoryView({ reports }: { reports: CivicReport[] }) {
             <span className="rounded-full bg-[#00668c]/10 px-2.5 py-1 text-xs font-medium text-[#186783]">{group.length} reports</span>
           </div>
           <ul className="mt-4 space-y-2 border-t border-[#dce4e5] pt-4">
-            {group.slice(0, 4).map((report) => <li key={String(report.id)} className="text-sm text-[#48606e]">{report.title || "Untitled report"}</li>)}
+            {group.slice(0, 4).map((report) => <li key={String(report.id)} className="text-sm"><Link href={`/reports/${encodeURIComponent(String(report.id))}`} className="text-[#147b9a] hover:text-[#00668c]">{report.title || "Untitled report"} ↗</Link></li>)}
           </ul>
         </article></Reveal>)}
       </div> : <p className="rounded-xl border border-[#dce4e5] bg-white p-5 text-sm text-[#617986]">No repeated area and category combinations found yet.</p>}
@@ -66,10 +67,10 @@ export function CivicMemoryView({ reports }: { reports: CivicReport[] }) {
             .slice(0, 3);
           if (!related.length) return null;
           return <Reveal key={String(report.id)} delay={Math.min(index, 4) * 45}><article className="report-surface app-surface p-4 sm:p-5">
-            <p className="text-sm font-medium text-[#17394b]">{report.title || "Untitled report"}</p>
+            <Link href={`/reports/${encodeURIComponent(String(report.id))}`} className="text-sm font-medium text-[#147b9a] hover:text-[#00668c]">{report.title || "Untitled report"} ↗</Link>
             <p className="mt-1 text-xs text-[#718993]">{report.area || "Area not provided"} · {report.category || "Other"}</p>
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Similar reports">
-              {related.map(({ other }) => <li key={String(other.id)} className="rounded-lg border border-[#dce4e5] bg-[#f1f4f4] px-3 py-2 text-xs text-[#48606e]">{other.title || "Untitled report"}</li>)}
+              {related.map(({ other }) => <li key={String(other.id)} className="rounded-lg border border-[#dce4e5] bg-[#f1f4f4] px-3 py-2 text-xs"><Link href={`/reports/${encodeURIComponent(String(other.id))}`} className="text-[#147b9a] hover:text-[#00668c]">{other.title || "Untitled report"} ↗</Link></li>)}
             </ul>
           </article></Reveal>;
         })}
